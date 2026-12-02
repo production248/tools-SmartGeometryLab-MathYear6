@@ -107,8 +107,6 @@ body {
   box-shadow: 0 5px 0 rgba(74,33,11,.38), inset 0 0 0 3px rgba(255,255,255,.72);
 }
 .challenge-text { color: #4a210b; }
-.tool-guide { color: var(--ink); border-color: #d99c22; background: #fff4d8; }
-.tool-guide-step b { background: var(--yellow); }
 .visual-stage {
   min-height: 420px;
   color: var(--ink);
@@ -148,7 +146,7 @@ body {
 .solid-edge.feature-active.edge-color-1,
 .planar-edge.edge-color-1 { stroke: #f5851f; }
 .edge-label-color-1 { fill: #7a350e; }
-.measure-line, .ray-move, .circle-main { stroke: #bd4d08; }
+.measure-line, .ray-move { stroke: #bd4d08; }
 .angle-value-label, .diagram-label.accent,
 .draw-edge-label { fill: #7a350e !important; }
 .solid-face.selected,

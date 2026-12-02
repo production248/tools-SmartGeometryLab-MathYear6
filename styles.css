@@ -221,21 +221,6 @@ select, input {
 .challenge-kicker { color: #8b5c17; font-size: 14px; }
 .challenge-text { color: var(--green); font-size: clamp(26px, 3vw, 41px); font-weight: 800; line-height: 1.15; }
 .challenge-sub { color: #795524; font-size: 15px; }
-.tool-guide {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  margin-top: 13px;
-  padding: 11px 14px;
-  border: 2px solid #e6bd60;
-  border-radius: 16px;
-  background: #fff6d9;
-}
-.tool-guide-title { color: #7a5016; font-weight: 900; white-space: nowrap; }
-.tool-guide-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.tool-guide-step { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 7px 9px; border-radius: 10px; background: rgba(255,255,255,.78); font-size: 14px; line-height: 1.25; }
-.tool-guide-step b { display: grid; flex: 0 0 auto; place-items: center; width: 25px; height: 25px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--yellow-2); color: #34220c; }
 .visual-stage {
   position: relative;
   display: grid;
@@ -253,6 +238,7 @@ select, input {
 }
 .control-area { margin-top: 13px; }
 .action-row, .board-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 13px; }
+#angleAdjustment { display: flex; gap: 12px; }
 .feedback { min-height: 50px; margin-top: 13px; padding: 13px 18px; border-radius: 14px; text-align: center; font-weight: 800; }
 .feedback.neutral { background: #f1f8f6; color: #765627; }
 .feedback.success { background: #d9f2e8; color: #0a715c; }
@@ -278,6 +264,7 @@ select, input {
 .range-control output { color: var(--green); font-weight: 900; }
 .range-control input { grid-column: 1 / -1; min-height: 28px; margin: 0; padding: 0; accent-color: var(--green-2); cursor: ew-resize; touch-action: none; }
 .metric-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(680px, 100%); }
+#circleRadiusDiameter { display: grid; grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .metric { display: grid; gap: 2px; padding: 11px; border: 1px solid #ddc79d; border-radius: 14px; background: #fffaf0; text-align: center; }
 .metric strong { color: var(--green); font-size: 23px; }
 .metric.active { border-color: var(--green-2); background: var(--mint); box-shadow: inset 0 0 0 2px rgba(19,139,117,.12); }
@@ -544,15 +531,12 @@ select, input {
   .challenge-panel { min-height: 94px; padding: 12px; }
   .challenge-text { font-size: 27px; }
   .grade-badge { min-height: 39px; padding: 6px 8px; font-size: 11px; }
-  .tool-guide { grid-template-columns: 1fr; gap: 7px; padding: 10px; }
-  .tool-guide-title { text-align: center; }
-  .tool-guide-steps { grid-template-columns: 1fr; gap: 5px; }
-  .tool-guide-step { font-size: 13px; }
   .steps { gap: 5px; }
   .steps div { min-height: 54px; padding: 5px; font-size: 12px; flex-direction: column; gap: 1px; text-align: center; }
   .steps b { width: 24px; height: 24px; }
   .range-grid, .teacher-fields { grid-template-columns: 1fr; }
   .metric-row { grid-template-columns: 1fr; }
+  #circleRadiusDiameter { grid-column: auto; grid-template-columns: 1fr; }
   .property-panel { grid-template-columns: 1fr; }
   .symmetry-board { grid-template-columns: repeat(var(--cells), 28px); }
   .symmetry-legend { grid-template-columns: 1fr; }

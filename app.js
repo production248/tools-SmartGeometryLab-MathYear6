@@ -23,7 +23,6 @@ const I18N = {
   customHelp: ml("Tetapkan ukuran untuk demonstrasi kelas. Medan berubah mengikut alat.", "为课堂示范设置数值；项目会随工具改变。", "Set values for a class demonstration. Fields change with the tool."),
   cancel: ml("Batal", "取消", "Cancel"),
   useSettings: ml("Gunakan tetapan", "使用设置", "Use settings"),
-  howTo: ml("Cara guna", "怎样使用", "How to use"),
   stepObserve: ml("Perhatikan bentuk", "仔细观察", "Observe"),
   stepTry: ml("Gerakkan & bina", "移动与构造", "Move & build"),
   stepCheck: ml("Ukur perubahan", "测量变化", "Measure changes"),
@@ -175,8 +174,10 @@ const GUIDES = {
     ml("Perhatikan jumlah bentuk.", "观察图形总数。", "Observe the total shapes.")
   ],
   angleLab: [
+    ml("Baca sudut sasaran. Garis putus-putus menunjukkan sudut yang perlu kamu padankan.", "读出目标角度。虚线表示你要画出的角。", "Read the target angle. The dashed line shows the angle you need to match."),
     ml("Pegang titik kuning bertulis Seret.", "按住写着“拖我”的黄色圆点。", "Hold the yellow Drag me point."),
     ml("Seret perlahan dan baca sudut dalam rajah.", "慢慢拖动，读取图内角度。", "Drag slowly and read the angle in the diagram."),
+    ml("Gerakkan peluncur Dibina supaya sudut kamu menghampiri sudut sasaran. Bandingkan kedua-dua nilai.", "移动“已构造”滑块，让你画出的角更接近目标角。比较这两个数值。", "Move the Constructed slider to bring your angle closer to the target. Compare the two values."),
     ml("Guna −1° atau +1° untuk melaras tepat.", "使用 −1° 或 +1° 精确微调。", "Use −1° or +1° for precise adjustment.")
   ],
   lineLab: [
@@ -215,9 +216,11 @@ const GUIDES = {
     ml("Pisahkan dan jumlahkan dua isi padu.", "分开并把两个体积相加。", "Separate and add the two volumes.")
   ],
   circleLab: [
-    ml("Jarum jangka kekal pada pusat O.", "圆规针尖固定在圆心 O。", "The compass needle stays at centre O."),
-    ml("Seret mata pensel merah mengelilingi O.", "拖动红色铅笔尖绕着 O 画圆。", "Drag the red pencil tip around O."),
-    ml("Ubah jejari r dan lihat diameter d = 2r.", "改变半径 r，观察直径 d = 2r。", "Change radius r and observe diameter d = 2r.")
+    ml("Cari pusat O. Jarum jangka kekal pada titik ini.", "找一找圆心 O。圆规针尖固定在这一点。", "Find centre O. The compass needle stays fixed at this point."),
+    ml("Seret mata pensel merah mengelilingi pusat O.", "拖动红色铅笔尖绕圆心 O 转动。", "Drag the red pencil tip around centre O."),
+    ml("Gerakkan peluncur Pensel mengelilingi O. Lihat garisan hijau melukis bulatan.", "移动“铅笔尖绕 O 转动”滑块。看看绿线怎样画出圆。", "Move the Pencil around O slider. Watch the green line trace the circle."),
+    ml("Gerakkan peluncur Jejari r. Lihat bagaimana jarak dari pusat O ke tepi bulatan berubah.", "移动“半径 r”滑块。看看从圆心 O 到圆边的距离怎么变。", "Move the Radius r slider. Watch how the distance from centre O to the edge of the circle changes."),
+    ml("Bandingkan jejari dengan diameter. Diameter ialah dua kali jejari.", "比较半径和直径。直径是半径的两倍。", "Compare the radius and diameter. The diameter is twice the radius.")
   ]
 };
 
@@ -271,7 +274,6 @@ const els = {
   title: document.querySelector("#activityTitle"),
   badge: document.querySelector("#gradeBadge"),
   challenge: document.querySelector("#challengePanel"),
-  guide: document.querySelector("#toolGuide"),
   stage: document.querySelector("#visualStage"),
   controls: document.querySelector("#controlArea"),
   summary: document.querySelector("#liveSummary"),
@@ -327,6 +329,115 @@ function beep(kind = "tap") {
   });
 }
 
+
+const guideLanguage = () => state.lang === "ms" ? "bm" : state.lang;
+
+function guideNarration(id) {
+  return Object.fromEntries(["bm", "zh", "en"].map(lang => [
+    lang,
+    new URL(`assets/operation-guide/voices/${lang}/contextual/${id}.mp3`, document.baseURI).href
+  ]));
+}
+
+function geometryGuideStep(id, target, titles, bodies) {
+  return {
+    id,
+    target,
+    content: {
+      bm: { title: titles.ms, body: bodies.ms },
+      zh: { title: titles.zh, body: bodies.zh },
+      en: { title: titles.en, body: bodies.en }
+    }
+  };
+}
+
+const YEAR6_GUIDE_STEPS = {
+  polygonLab: [
+    geometryGuideStep("polygon-sides", "#polySides",
+      ml("Bilangan sisi", "边数", "Number of sides"), GUIDES.polygonLab[0]
+    ),
+    geometryGuideStep("polygon-vertices", "#polygonAngleLabels",
+      ml("Sudut pada bucu", "顶点旁的角度", "Angles at the vertices"), GUIDES.polygonLab[1]
+    ),
+    geometryGuideStep("polygon-compare", "#visualStage .metric-row",
+      ml("Bandingkan sudut", "比较内角", "Compare angles"), GUIDES.polygonLab[2]
+    )
+  ],
+  circleLab: [
+    geometryGuideStep("circle-centre", "#circleCentre",
+      ml("Pusat O", "圆心 O", "Centre O"), GUIDES.circleLab[0]
+    ),
+    geometryGuideStep("circle-pencil", "#circleBoard",
+      ml("Seret mata pensel", "拖动铅笔尖", "Drag the pencil tip"), GUIDES.circleLab[1]
+    ),
+    geometryGuideStep("circle-trace", "#circleDraw",
+      ml("Lukis bulatan", "画出圆", "Trace the circle"), GUIDES.circleLab[2]
+    ),
+    geometryGuideStep("circle-radius", "#circleRadius",
+      ml("Ubah jejari", "改变半径", "Change the radius"), GUIDES.circleLab[3]
+    ),
+    geometryGuideStep("circle-diameter", "#circleRadiusDiameter",
+      ml("Jejari dan diameter", "半径和直径", "Radius and diameter"), GUIDES.circleLab[4]
+    )
+  ],
+  angleLab: [
+    geometryGuideStep("angle-target", "#challengePanel",
+      ml("Baca sudut sasaran", "读取目标角度", "Read the target angle"), GUIDES.angleLab[0]
+    ),
+    geometryGuideStep("angle-handle", "#angleHandle",
+      ml("Titik kuning", "黄色圆点", "Yellow point"), GUIDES.angleLab[1]
+    ),
+    geometryGuideStep("angle-read", "#angleBoard",
+      ml("Baca sudut", "读取角度", "Read the angle"), GUIDES.angleLab[2]
+    ),
+    geometryGuideStep("angle-constructed", "#angleRange",
+      ml("Padankan sudut", "让角度接近目标", "Match the target angle"), GUIDES.angleLab[3]
+    ),
+    geometryGuideStep("angle-adjust", "#angleAdjustment",
+      ml("Laras sudut", "调整角度", "Adjust the angle"), GUIDES.angleLab[4]
+    )
+  ]
+};
+
+let operationGuide;
+let configuredGuideActivity;
+
+function getActivityGuideSteps() {
+  return (YEAR6_GUIDE_STEPS[state.activity] || [])
+    .map(step => ({ ...step, narration: guideNarration(step.id) }));
+}
+
+function refreshOperationGuideSteps() {
+  if (!operationGuide || configuredGuideActivity === state.activity) return;
+  operationGuide.close("activity-changed");
+  operationGuide.configure({ steps: getActivityGuideSteps() });
+  configuredGuideActivity = state.activity;
+}
+
+async function initOperationGuide() {
+  try {
+    await import("./shared-components-loader.js");
+    const sharedGuide = await window.EdCloudOperationGuideReady;
+    if (!sharedGuide?.mount) return;
+    operationGuide = sharedGuide.mount({
+      guideId: "math-y6-smart-geometry-lab",
+      language: guideLanguage(),
+      soundEnabled: state.sound,
+      dockOffset: { right: 16, bottom: 20, mobileRight: 10, mobileBottom: 20 },
+      steps: getActivityGuideSteps()
+    });
+    configuredGuideActivity = state.activity;
+    operationGuide.addEventListener("guide-closed", event => {
+      if (event.detail.reason === "escape" &&
+          (document.activeElement === document.body || document.activeElement === operationGuide)) {
+        operationGuide.shadowRoot?.querySelector(".actor-button")?.focus({ preventScroll: true });
+      }
+    });
+  } catch (error) {
+    console.warn("Shared operation guide failed to initialize.", error);
+  }
+}
+
 function applyStaticLanguage() {
   document.documentElement.lang = state.lang === "zh" ? "zh-Hans" : state.lang;
   document.querySelectorAll("[data-i18n]").forEach(node => {
@@ -351,13 +462,6 @@ function setChallenge(title, subtitle) {
 function setSummary(html, type = "neutral") {
   els.summary.className = "feedback " + type;
   els.summary.innerHTML = html;
-}
-
-function renderGuide() {
-  const steps = GUIDES[state.activity] || [];
-  els.guide.innerHTML = "<div class=\"tool-guide-title\">🖐 " + tr("howTo") + "</div><div class=\"tool-guide-steps\">" +
-    steps.map((step, index) => "<div class=\"tool-guide-step\"><b>" + (index + 1) + "</b><span>" + loc(step) + "</span></div>").join("") +
-    "</div>";
 }
 
 function rangeControl(id, label, min, max, step, value, unit = "") {
@@ -515,7 +619,6 @@ function randomizeCurrent() {
 
 function renderTool() {
   updateMeta();
-  renderGuide();
   const renderers = {
     shapeExplorer: renderShapeExplorer,
     netBuilder: renderNetBuilder,
@@ -534,6 +637,7 @@ function renderTool() {
     circleLab: renderCircleLab
   };
   renderers[state.activity]();
+  refreshOperationGuideSteps();
 }
 
 function shapeSvg(shape, rotation, property = 0) {
@@ -1528,7 +1632,7 @@ function renderAngleLab() {
     metric(loc(ml("Jenis", "类型", "Type")), angleType(t.angle)) +
     "</div></div>";
   const presets = isConstruction ? [50, 90, 108] : [30, 45, 90, 120, 150];
-  els.controls.innerHTML = "<div class=\"choice-row\">" + presets.map(value => "<button type=\"button\" class=\"choice-chip" + ((isConstruction ? t.target : t.angle) === value ? " active" : "") + "\" data-angle-preset=\"" + value + "\">" + value + "°</button>").join("") + "</div><div class=\"range-grid\" style=\"margin-top:10px\">" + rangeControl("angleRange", isConstruction ? tr("actual") : tr("angle"), 0, 180, 1, t.angle, "°") + "</div><div class=\"board-actions\"><button type=\"button\" class=\"secondary-button compact\" id=\"angleMinus1\">−1°</button><button type=\"button\" class=\"primary-button compact\" id=\"anglePlus1\">+1°</button>" + randomButton() + "</div>";
+  els.controls.innerHTML = "<div class=\"choice-row\">" + presets.map(value => "<button type=\"button\" class=\"choice-chip" + ((isConstruction ? t.target : t.angle) === value ? " active" : "") + "\" data-angle-preset=\"" + value + "\">" + value + "°</button>").join("") + "</div><div class=\"range-grid\" style=\"margin-top:10px\">" + rangeControl("angleRange", isConstruction ? tr("actual") : tr("angle"), 0, 180, 1, t.angle, "°") + "</div><div class=\"board-actions\"><div id=\"angleAdjustment\"><button type=\"button\" class=\"secondary-button compact\" id=\"angleMinus1\">−1°</button><button type=\"button\" class=\"primary-button compact\" id=\"anglePlus1\">+1°</button></div>" + randomButton() + "</div>";
   if (isConstruction) {
     setSummary(difference === 0
       ? "✓ " + loc(ml("Jejari anda tepat pada sudut sasaran.", "你的射线正好落在目标角度。", "Your ray is exactly on the target angle."))
@@ -1804,7 +1908,7 @@ function renderPolygonLab() {
     return "<polygon points=\"250,150 " + point.join(",") + " " + next.join(",") + "\" fill=\"" + (index % 2 ? "rgba(128,98,198,.16)" : "rgba(19,139,117,.16)") + "\" stroke=\"#9e8a68\" stroke-width=\"1\"/>";
   }).join("") : "";
   setChallenge(t.sides + " " + tr("sides") + " · " + each.toFixed(each % 1 ? 1 : 0) + "°", state.grade === 6 ? loc(ml("Garis dari satu titik membahagikan poligon kepada segi tiga.", "从一个顶点画出的线把多边形分成三角形。", "Lines from one vertex divide the polygon into triangles.")) : loc(ml("Semua sudut pedalaman poligon sekata adalah sama.", "正多边形的所有内角都相等。", "All interior angles of a regular polygon are equal.")));
-  els.stage.innerHTML = "<div class=\"polygon-wrap\"><svg class=\"geometry-svg\" viewBox=\"0 0 500 300\">" + triangles + "<polygon class=\"shape-fill\" points=\"" + pointsAttr(points) + "\" fill-opacity=\".62\"/>" + angleLabels + "<circle cx=\"250\" cy=\"150\" r=\"5\" fill=\"#ba3f45\"/><text class=\"diagram-label\" x=\"250\" y=\"170\" text-anchor=\"middle\">" + t.sides + " " + tr("sides") + "</text></svg><div class=\"metric-row\">" + metric(tr("sides"), t.sides) + metric(loc(ml("Jumlah sudut", "内角和", "Angle sum")), sum + "°") + metric(loc(ml("Setiap sudut", "每个内角", "Each angle")), each.toFixed(each % 1 ? 1 : 0) + "°", true) + "</div></div>";
+  els.stage.innerHTML = "<div class=\"polygon-wrap\"><svg class=\"geometry-svg\" viewBox=\"0 0 500 300\">" + triangles + "<polygon class=\"shape-fill\" points=\"" + pointsAttr(points) + "\" fill-opacity=\".62\"/>" + "<g id=\"polygonAngleLabels\">" + angleLabels + "</g><circle cx=\"250\" cy=\"150\" r=\"5\" fill=\"#ba3f45\"/><text class=\"diagram-label\" x=\"250\" y=\"170\" text-anchor=\"middle\">" + t.sides + " " + tr("sides") + "</text></svg><div class=\"metric-row\">" + metric(tr("sides"), t.sides) + metric(loc(ml("Jumlah sudut", "内角和", "Angle sum")), sum + "°") + metric(loc(ml("Setiap sudut", "每个内角", "Each angle")), each.toFixed(each % 1 ? 1 : 0) + "°", true) + "</div></div>";
   els.controls.innerHTML = "<div class=\"range-grid\">" + rangeControl("polySides", tr("sides"), 3, 8, 1, t.sides) + rangeControl("polyRotation", loc(ml("Putaran", "旋转", "Rotation")), -30, 30, 1, t.rotation, "°") + "</div><div class=\"board-actions\">" + randomButton() + "</div>";
   setSummary("(" + t.sides + " − 2) × 180° = <strong>" + sum + "°</strong> · " + sum + "° ÷ " + t.sides + " = <strong>" + each.toFixed(each % 1 ? 1 : 0) + "°</strong>");
   document.querySelector("#polySides").addEventListener("input", event => { t.sides = Number(event.target.value); renderTool(); });
@@ -1881,8 +1985,8 @@ function circleDiagram(t) {
     "<line class=\"radius-line\" x1=\"" + cx + "\" y1=\"" + cy + "\" x2=\"" + px.toFixed(1) + "\" y2=\"" + py.toFixed(1) + "\"/>" +
     (t.diameter ? "<line class=\"diameter-line\" x1=\"" + (cx - t.radius) + "\" y1=\"" + cy + "\" x2=\"" + (cx + t.radius) + "\" y2=\"" + cy + "\"/><text class=\"diagram-label diameter-label\" x=\"" + cx + "\" y=\"" + (cy + 42) + "\" text-anchor=\"middle\">d = " + (t.radius * 2) + " mm</text>" : "") +
     "<line class=\"compass-arm\" x1=\"" + hingeX.toFixed(1) + "\" y1=\"" + hingeY.toFixed(1) + "\" x2=\"" + cx + "\" y2=\"" + cy + "\"/><line class=\"compass-pencil\" x1=\"" + hingeX.toFixed(1) + "\" y1=\"" + hingeY.toFixed(1) + "\" x2=\"" + px.toFixed(1) + "\" y2=\"" + py.toFixed(1) + "\"/>" +
-    "<circle class=\"compass-hinge\" cx=\"" + hingeX.toFixed(1) + "\" cy=\"" + hingeY.toFixed(1) + "\" r=\"8\"/><circle class=\"compass-needle\" cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"7\"/><circle id=\"circleDragHandle\" class=\"circle-drag-handle\" cx=\"" + px.toFixed(1) + "\" cy=\"" + py.toFixed(1) + "\" r=\"12\"/>" +
-    "<text class=\"diagram-label accent radius-label\" x=\"" + radiusLabelX.toFixed(1) + "\" y=\"" + radiusLabelY.toFixed(1) + "\" text-anchor=\"middle\">r = " + t.radius + " mm</text><text class=\"diagram-label centre-label\" x=\"" + (cx - 62) + "\" y=\"" + (cy - 14) + "\" text-anchor=\"middle\">" + centreText + "</text><text class=\"diagram-label pencil-label\" x=\"" + pencilLabelX.toFixed(1) + "\" y=\"" + pencilLabelY.toFixed(1) + "\" text-anchor=\"middle\">" + pencilText + "</text>";
+    "<circle class=\"compass-hinge\" cx=\"" + hingeX.toFixed(1) + "\" cy=\"" + hingeY.toFixed(1) + "\" r=\"8\"/><g id=\"circleCentre\"><circle class=\"compass-needle\" cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"7\"/><text class=\"diagram-label centre-label\" x=\"" + (cx - 62) + "\" y=\"" + (cy - 14) + "\" text-anchor=\"middle\">" + centreText + "</text></g><circle id=\"circleDragHandle\" class=\"circle-drag-handle\" cx=\"" + px.toFixed(1) + "\" cy=\"" + py.toFixed(1) + "\" r=\"12\"/>" +
+    "<text class=\"diagram-label accent radius-label\" x=\"" + radiusLabelX.toFixed(1) + "\" y=\"" + radiusLabelY.toFixed(1) + "\" text-anchor=\"middle\">r = " + t.radius + " mm</text><text class=\"diagram-label pencil-label\" x=\"" + pencilLabelX.toFixed(1) + "\" y=\"" + pencilLabelY.toFixed(1) + "\" text-anchor=\"middle\">" + pencilText + "</text>";
   return { markup, circumference };
 }
 
@@ -1901,7 +2005,7 @@ function bindCircleDrag() {
       if (range) range.value = state.tool.draw;
       const output = range?.closest(".range-control")?.querySelector("output");
       if (output) output.textContent = state.tool.draw + "°";
-      const tracedMetric = document.querySelector(".circle-wrap .metric-row .metric:last-child strong");
+      const tracedMetric = document.querySelector(".circle-wrap .metric-row > .metric:last-child strong");
       if (tracedMetric) tracedMetric.textContent = state.tool.draw + "° / 360°";
       setSummary("r = " + state.tool.radius + " mm · d = 2r = <strong>" + (state.tool.radius * 2) + " mm</strong> · " + loc(ml("dilukis", "已画", "traced")) + " " + state.tool.draw + "° / 360°");
     };
@@ -1939,7 +2043,7 @@ function renderCircleLab() {
   setChallenge(loc(ml("Seret mata pensel merah untuk melukis bulatan", "拖动红色铅笔尖画圆", "Drag the red pencil tip to draw the circle")), loc(ml("Jarum kekal pada pusat O; jarak O ke pensel ialah jejari ", "针尖固定在圆心 O；O 到铅笔尖的距离是半径 ", "The needle stays at centre O; O to the pencil is radius ")) + t.radius + " mm.");
   els.stage.innerHTML = "<div class=\"circle-wrap\"><svg id=\"circleBoard\" class=\"geometry-svg draggable-board\" viewBox=\"0 0 520 315\">" + markup + "</svg>" +
     "<div class=\"circle-legend\"><span><i class=\"legend-dot needle\"></i>" + loc(ml("Jarum tetap di O", "针尖固定在 O", "Needle fixed at O")) + "</span><span><i class=\"legend-dot pencil\"></i>" + loc(ml("Pensel merah boleh diseret", "红色铅笔尖可以拖动", "Red pencil tip can be dragged")) + "</span><span><i class=\"legend-line traced\"></i>" + loc(ml("Garisan hijau telah dilukis", "绿色线是已经画出的圆周", "Green line is the traced circle")) + "</span></div>" +
-    "<div class=\"metric-row\">" + metric(tr("radius") + " r", t.radius + " mm") + metric(tr("diameter") + " d", (t.radius * 2) + " mm", t.diameter) + metric(loc(ml("Sudah dilukis", "已经画了", "Traced")), t.draw + "° / 360°") + "</div></div>";
+    "<div class=\"metric-row\"><div id=\"circleRadiusDiameter\">" + metric(tr("radius") + " r", t.radius + " mm") + metric(tr("diameter") + " d", (t.radius * 2) + " mm", t.diameter) + "</div>" + metric(loc(ml("Sudah dilukis", "已经画了", "Traced")), t.draw + "° / 360°") + "</div></div>";
   els.controls.innerHTML = "<div class=\"range-grid\">" + rangeControl("circleRadius", tr("radius") + " r", 35, 115, 1, t.radius, " mm") + rangeControl("circleDraw", loc(ml("Pensel mengelilingi O", "铅笔尖绕 O 转动", "Pencil around O")), 0, 360, 1, t.draw, "°") + "</div><div class=\"board-actions\"><button id=\"toggleDiameter\" class=\"secondary-button compact\" type=\"button\">↔ " + (t.diameter ? loc(ml("Sembunyikan diameter", "隐藏直径", "Hide diameter")) : loc(ml("Tunjukkan diameter", "显示直径", "Show diameter"))) + "</button>" + randomButton() + "</div>";
   setSummary("r = " + t.radius + " mm · d = 2r = <strong>" + (t.radius * 2) + " mm</strong> · " + loc(ml("dilukis", "已画", "traced")) + " " + t.draw + "° / 360°");
   document.querySelector("#circleRadius").addEventListener("input", event => { t.radius = Number(event.target.value); renderTool(); });
@@ -2040,6 +2144,7 @@ els.useTeacher.addEventListener("click", applyTeacherSettings);
 
 document.querySelectorAll("[data-lang]").forEach(button => button.addEventListener("click", () => {
   state.lang = button.dataset.lang;
+  operationGuide?.setLanguage(guideLanguage());
   applyStaticLanguage();
   refreshNavigation({ keepActivity: true, keepTool: true });
   renderTool();
@@ -2047,6 +2152,7 @@ document.querySelectorAll("[data-lang]").forEach(button => button.addEventListen
 
 els.sound.addEventListener("click", () => {
   state.sound = !state.sound;
+  operationGuide?.setSoundEnabled(state.sound);
   els.sound.setAttribute("aria-pressed", String(state.sound));
   els.sound.querySelector("span:first-child").textContent = state.sound ? "🔊" : "🔇";
   applyStaticLanguage();
@@ -2093,3 +2199,4 @@ if (configuredGrade) document.body.classList.add("fixed-grade");
 applyStaticLanguage();
 refreshNavigation();
 renderTool();
+void initOperationGuide();
